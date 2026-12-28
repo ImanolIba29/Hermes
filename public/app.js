@@ -21,6 +21,7 @@ const COLOR = {
   Vendido: "#2fb4ff",
   "Sin Asignar": "#ffc21a",
 };
+
 /* El rol y los cambios se guardan en el navegador para conservarlos entre páginas */
 const leer = (a, k) => {
   try {
@@ -40,12 +41,18 @@ let rol =
   filtro = {};
 if (!ROLES[rol]) rol = null;
 for (const k in M) {
-  const g = leer("localStorage", "hermes-" + k);
+  const g = leer("localStorage", "hermes2-" + k);
   if (g)
     try {
       M[k].datos = JSON.parse(g);
     } catch (e) {}
 }
+const EMPLEADOS = {
+  10001: "Gerente",
+  10002: "Vendedor",
+  10003: "Almacenista",
+  10004: "Maestro Tostador",
+};
 const ir = (p) => {
   location.href = p + ".html";
 };
@@ -56,6 +63,27 @@ function entrar(r) {
 }
 const fecha = (v) =>
   /^\d{4}-\d\d-\d\d$/.test(v) ? v.split("-").reverse().join("/") : v;
+
+const con = (v) => (d) => d.filter((f) => f.includes(v)).length;
+const kilos = (v) => (d) =>
+  +d
+    .filter((f) => f[1] === v)
+    .reduce((s, f) => s + (parseFloat(f[3]) || 0), 0)
+    .toFixed(2) + " kg";
+const RESUMEN = {
+  produccion: VARIEDAD.map((v) => ["Producción de " + v, kilos(v)]),
+  ordenes: [
+    ["Órdenes registradas", con("Registrado")],
+    ["Órdenes canceladas", con("Cancelado")],
+  ],
+  ventas: [
+    ["Ventas registradas", con("Registrado")],
+    ["Devoluciones", con("Devuelto")],
+  ],
+  inventario: [["Lotes en inventario", (d) => d.length]],
+  reportes: [["Reportes", (d) => d.length]],
+  proveedores: [["Proveedores", (d) => d.length]],
+};
 
 function filas() {
   const m = M[vista];
@@ -82,17 +110,16 @@ const acciones = (
 function pintar() {
   const m = M[vista],
     permitidos = ROLES[rol];
-  let lado, main;
+  const lado = `<nav aria-label="Secciones">${["inicio", ...permitidos].map((k) => `<button class="nav ${k === vista ? "on" : ""}" data-ir="${k}">${k === "inicio" ? "🏠 Inicio" : M[k].icono + " " + M[k].nombre}</button>`).join("")}</nav>`;
+  let main;
   if (!m) {
-    lado =
-      `<button class="nav on" data-ir="inicio">🏠 Inicio</button>` +
-      permitidos
-        .map(
-          (k) =>
-            `<button class="nav" data-ir="${k}">${M[k].icono} ${M[k].nombre}</button>`,
-        )
-        .join("");
-    main = `<header><h1>Bienvenido, ${rol}</h1></header><div class="cont tiles">${permitidos.map((k) => `<button class="tile" data-ir="${k}" style="background:${M[k].color}"><i>${M[k].icono}</i><span>${M[k].nombre}</span></button>`).join("")}</div>`;
+    const tarjetas = permitidos.flatMap((k) =>
+      (RESUMEN[k] || []).map(
+        ([texto, contar]) =>
+          `<button class="dato" data-ir="${k}"><b>${contar(M[k].datos)}</b><small>${texto}</small></button>`,
+      ),
+    );
+    main = `<header><h1>Bienvenido, ${rol}</h1></header><div class="cont"><h2>Resumen</h2><div class="barra">${tarjetas.join("")}</div></div>`;
   } else {
     const opciones = m.campos.find(
       (c) =>
@@ -100,23 +127,22 @@ function pintar() {
         (c[0] === "Estado" || c[0] === "Área" || c[0] === "Tipo"),
     );
     const conFecha = m.campos.some((c) => c[1] === "date");
-    lado = `<form class="filtros" id="filtros"><strong>⏳ ${m.filtro}</strong>
-   <input id="ftexto" aria-label="Buscar" placeholder="${vista === "proveedores" ? "Nombre o región" : "Buscar " + m.cols[0]}" value="${esc(filtro.texto)}">
-   ${opciones ? `<select id="fopcion" aria-label="${opciones[0]}"><option value="">${opciones[0]}: todos</option>${opciones[1].map((o) => `<option ${o === filtro.opcion ? "selected" : ""}>${o}</option>`).join("")}</select>` : ""}
+    const filtros = `<form class="filtros" id="filtros" aria-label="${m.filtro}">
+   <label>Buscar<input id="ftexto" placeholder="${vista === "proveedores" ? "Nombre o región" : m.cols[0]}" value="${esc(filtro.texto)}"></label>
+   ${opciones ? `<label>${opciones[0]}<select id="fopcion"><option value="">Todos</option>${opciones[1].map((o) => `<option ${o === filtro.opcion ? "selected" : ""}>${o}</option>`).join("")}</select></label>` : ""}
    ${conFecha ? `<label>Desde<input type="date" id="fdesde" value="${esc(filtro.desde)}"></label><label>Hasta<input type="date" id="fhasta" value="${esc(filtro.hasta)}"></label>` : ""}
-   <button>🔍 Consultar</button></form>`;
+   <button>Consultar</button></form>`;
     const boton = `<button class="verde" data-acc="nuevo">＋ ${m.nuevo}</button>`;
     const lista = filas();
-    const colores = ["#66d01c", "#ff525c", "#1fb0ff"];
     let cuerpo;
     if (vista === "proveedores")
       cuerpo = `<h3>Lista de Proveedores</h3>${lista.map(([d, i]) => `<div class="prov"><i>👤</i><span>${esc(d[0])}</span><span>Teléfono: ${esc(d[3])}</span>${acciones(i)}</div>`).join("") || "<p>No hay resultados.</p>"}`;
     else
-      cuerpo = `<div class="pag">1 de 1 páginas</div><div class="tabla"><table><thead><tr>${m.cols.map((c) => `<th>${c}</th>`).join("")}<th>Acción</th></tr></thead><tbody>
+      cuerpo = `<div class="pag">Página 1 de 1</div><div class="tabla"><table><thead><tr>${m.cols.map((c) => `<th>${c}</th>`).join("")}<th>Acción</th></tr></thead><tbody>
    ${lista.map(([d, i]) => `<tr>${d.map((v, j) => `<td>${m.cols[j] === "Estado" ? `<span class="estado" style="color:${COLOR[v] || "#fff"}">${esc(v)}</span>` : esc(fecha(v))}</td>`).join("")}<td>${acciones(i)}</td></tr>`).join("") || `<tr><td colspan="${m.cols.length + 1}">No hay resultados.</td></tr>`}
    </tbody></table></div><div class="paginas"><span>1</span></div>`;
-    main = `<header><button class="volver" data-ir="inicio" aria-label="Regresar">←</button><h1>${m.titulo}</h1>${m.stats ? "" : boton}</header><div class="cont">
-   ${m.stats ? `<div class="barra">${m.stats.map((s, i) => `<div class="dato"><b style="color:${colores[i]}">${s[0]}</b><small>${s[1]}</small></div>`).join("")}${boton}</div>` : ""}${cuerpo}</div>`;
+    main = `<header><h1>${m.titulo}</h1>${boton}</header><div class="cont">
+   ${RESUMEN[vista] ? `<div class="barra">${RESUMEN[vista].map(([texto, contar]) => `<div class="dato"><b>${contar(m.datos)}</b><small>${texto}</small></div>`).join("")}</div>` : ""}${filtros}${cuerpo}</div>`;
   }
   $("#raiz").innerHTML =
     `<div class="app"><aside><div class="logo">Hermes</div>${lado}<button class="salir" data-acc="salir"><b>⇥</b>Cerrar sesión</button></aside><main>${main}</main></div>`;
@@ -159,9 +185,17 @@ function ventana(acc, i) {
           : "Eliminar ") + sing,
     ],
   }[acc];
+  const art = {
+    produccion: "la",
+    reportes: "el",
+    ventas: "la",
+    inventario: "el",
+    ordenes: "la",
+    proveedores: "el",
+  }[vista];
   let cuerpo;
   if (acc === "borrar")
-    cuerpo = `<p class="aviso">¿Quieres ${titulos[1].toLowerCase()} ${esc(d[0])}?</p><div class="campos"><label class="ancho">Motivo<input name="motivo" placeholder="Escribe el motivo"></label></div>`;
+    cuerpo = `<p class="aviso">¿Quieres ${titulos[1].split(" ")[0].toLowerCase()} ${art} ${sing} ${esc(d[0])}?</p><div class="campos"><label class="ancho">Motivo<input name="motivo" placeholder="Escribe el motivo"></label></div>`;
   else
     cuerpo = `<div class="campos">${m.campos
       .map(([n, t], j) => {
@@ -177,17 +211,34 @@ function ventana(acc, i) {
   <div class="fin">${acc === "ver" ? '<button type="button" class="gris" data-acc="cerrar">Cerrar</button>' : `<button type="button" class="gris" data-acc="cerrar">${acc === "borrar" ? "Volver" : "Cancelar"}</button><button class="${acc === "borrar" ? "rojo" : "verde"}">${acc === "borrar" ? "Confirmar" : "Guardar"}</button>`}</div></form>`;
   $("#fm").onsubmit = (e) => {
     e.preventDefault();
-    if (acc === "borrar") m.datos.splice(i, 1);
-    else {
+    if (acc === "borrar") {
+      /* Cancelar una orden o devolver una venta cambia su estado; lo demás se elimina */
+      const estado = { ordenes: "Cancelado", ventas: "Devuelto" }[vista];
+      if (estado) m.datos[i][3] = estado;
+      else m.datos.splice(i, 1);
+    } else {
       const fila = m.campos.map((_, j) => e.target.elements["c" + j].value);
       acc === "nuevo" ? m.datos.push(fila) : (m.datos[i] = fila);
     }
-    guardar("localStorage", "hermes-" + vista, JSON.stringify(m.datos));
+    guardar("localStorage", "hermes2-" + vista, JSON.stringify(m.datos));
     dlg.close();
     pintar();
   };
   dlg.showModal();
 }
+
+const f = $("#login");
+if (f)
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    const r = EMPLEADOS[$("#emp").value.trim()];
+    if (!r) {
+      $("#error").textContent = "No encontramos ese número de empleado.";
+      return;
+    }
+    entrar(r);
+    ir("inicio");
+  };
 
 document.addEventListener("click", (e) => {
   document.querySelectorAll("details[open]").forEach((x) => {
@@ -195,11 +246,8 @@ document.addEventListener("click", (e) => {
   });
   const b = e.target.closest("button");
   if (!b) return;
-  const { rol: r, ir: destino, acc, i } = b.dataset;
-  if (r) {
-    entrar(r);
-    ir("inicio");
-  } else if (destino) ir(destino);
+  const { ir: destino, acc, i } = b.dataset;
+  if (destino) ir(destino);
   else if (acc === "salir") {
     entrar(null);
     ir("index");
