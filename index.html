@@ -1,221 +1,59 @@
-<title>Hermes</title>
-<meta name="claude:search" content="Prototipo de Hermes, sistema para gestionar producción, inventario, órdenes, ventas, reportes y proveedores de café. Tema oscuro, con inicio de sesión por rol.">
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Nova+Oval&family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-/* Réplica del diseño de Figma: barra lateral + encabezado + contenido, tema oscuro */
-:root{--fondo:#12151f;--lado:#1c1f2b;--panel:#212839;--cab:#2f3a4f;--borde:#4a5870;--texto:#f4f6fb;--suave:#aab4c8;--azul:#2b70c9;--teal:#13678a;--verde:#2d7316;--rojo:#a83440;--t:'Nova Oval',system-ui,sans-serif;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{min-height:100%}
-body{background:var(--fondo);color:var(--texto);font:14px/1.4 'Onest',system-ui,sans-serif}
-h1,h2,.logo,.tile span{font-family:var(--t);font-weight:400;margin:0;letter-spacing:.02em}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:10px;font-weight:700;padding:10px 18px;background:var(--azul)}
-button:hover{filter:brightness(1.15)}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #6cc4ff;outline-offset:2px}
-input,select,textarea{width:100%;background:#2e384c;border:1px solid var(--borde);border-radius:9px;padding:9px 12px}
-.verde{background:var(--verde);padding:13px 22px;border-radius:14px}
-.gris{background:transparent;border:1px solid var(--borde)}
-.rojo{background:var(--rojo)}
-/* Login */
-.login{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
-.login>div{display:flex;flex-direction:column;justify-content:center;padding:32px max(24px,8%)}
-.login h2{font-size:1.4rem}.login h1{font:800 1.8rem 'Onest',sans-serif}
-.login form{display:grid;gap:14px;max-width:360px;margin-top:28px}
-.login label{font-weight:700;font-size:.85rem;display:grid;gap:5px}
-.login input{background:transparent;padding:13px 20px;border-radius:14px}
-.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.roles button{background:#c2410c;border-radius:30px;padding:14px 8px}
-.arte{background:var(--lado);align-items:center}
-.cuadros{display:grid;grid-template-columns:repeat(2,105px);gap:16px}
-.cuadros i{height:105px;border-radius:22px}
-/* Estructura */
-.app{display:grid;grid-template-columns:215px 1fr;min-height:100vh}
-aside{background:var(--lado);padding:18px 14px;display:flex;flex-direction:column;gap:10px}
-.logo{font-size:2.2rem}
-aside .nav{display:flex;align-items:center;gap:12px;text-align:left;background:#20232f}
-aside .nav.on{background:#3a3d49;color:#5ed31a}
-.salir{margin-top:auto;background:transparent;border-top:1px solid var(--borde);border-radius:0;padding-top:18px}
-.salir b{color:#ff4a55;margin-right:8px}
-.filtros{display:grid;gap:10px}.filtros strong{color:var(--texto)}
-.filtros label{font-size:.8rem;color:var(--suave);display:grid;gap:4px}
-.filtros button{background:var(--teal);padding:13px}
-main{min-width:0}
-header{background:#1f2435;padding:18px 32px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;min-height:88px}
-header h1{font-size:1.9rem}
-header .verde{margin-left:auto}
-.volver{background:transparent;border:1px solid var(--borde);color:#2fb4ff;padding:4px 10px}
-.cont{padding:24px 32px}
-/* Inicio */
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,195px));gap:24px;justify-content:center;padding-top:40px}
-.tile{height:195px;display:flex;flex-direction:column;padding:14px;text-align:left;box-shadow:0 3px 8px #0006;font-weight:400}
-.tile i{width:40px;height:40px;border-radius:10px;background:#2a3346;display:grid;place-items:center;font-style:normal}
-.tile span{margin:auto;font-size:1.25rem}
-/* Contenido */
-.barra{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-bottom:12px}
-.dato{background:var(--panel);border-radius:8px;padding:8px 20px;min-width:140px;text-align:center}
-.dato b{display:block;font:400 2.7rem 'Onest',sans-serif}
-.dato small{font-weight:700;color:var(--suave)}
-.barra .verde{margin-left:auto;align-self:center}
-.pag{text-align:right;font-size:.8rem;margin:4px 0}
-.tabla{overflow-x:auto;background:var(--panel);border-radius:12px;min-height:320px}
-table{width:100%;border-collapse:collapse;text-align:center;min-width:600px}
-th{background:var(--cab);padding:14px 8px}
-td{padding:14px 8px;border-bottom:1px solid #3a465c}
-.estado{background:#2f3a4f;border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:700;white-space:nowrap}
-.paginas{display:flex;justify-content:flex-end;gap:2px;margin-top:8px}
-.paginas span{background:#323d55;padding:9px 11px}.paginas span:first-child{background:var(--teal);border-radius:6px;padding-inline:16px}
-details{position:relative;display:inline-block}
-summary{list-style:none;cursor:pointer;background:var(--azul);border-radius:30px;padding:7px 14px;font-weight:800;white-space:nowrap}
-.menu{position:absolute;right:0;top:110%;z-index:5;background:#fff;border-radius:10px;padding:4px;display:grid;box-shadow:0 8px 20px #0008}
-.menu button{background:#fff;color:#111}.menu button:hover{background:#d8ecff}
-.prov{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--panel);border-radius:14px;padding:18px;margin-top:12px}
-.prov i{width:46px;height:46px;border-radius:12px;background:var(--azul);display:grid;place-items:center;font-style:normal}
-.prov details{margin-left:auto}
-/* Ventanas */
-dialog{background:var(--panel);color:var(--texto);border:0;border-radius:16px;width:min(640px,94vw);padding:26px}
-dialog::backdrop{background:#05070ccc}
-.dt{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-.dt h2{font-size:1.6rem;flex:1}
-.dt i{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:1.3rem;background:#2f4640;color:#7be03a}
-.x{background:transparent;border:2px solid var(--texto);padding:1px 8px}
-.campos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.campos label{display:grid;gap:5px;font-weight:700;font-size:.85rem;align-content:start}
-.campos .ancho{grid-column:1/-1}
-.aviso{color:#ff7b80;font-weight:700;font-size:1.1rem}
-.fin{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
-@media (max-width:760px){.login,.app{grid-template-columns:1fr}.arte{display:none!important}.campos{grid-template-columns:1fr}header,.cont{padding-inline:16px}}
-</style>
-
-<div id="raiz"></div>
-<dialog id="dlg"></dialog>
-
-<script>
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VARIEDAD=['Arabigo','Caturra','Cerezo'];
-/* Cada campo: [etiqueta, tipo u opciones] */
-const M={
- produccion:{nombre:'Producción',icono:'✏️',color:'#66391b',titulo:'Gestión de Producción',nuevo:'Iniciar Producción',filtro:'Filtro de Producción',
-  cols:['PID','Variedad','Fecha Tostado','Cantidad','Tipo','Estado'],
-  campos:[['PID'],['Variedad',VARIEDAD],['Fecha Tostado','date'],['Cantidad'],['Tipo',['Ligero','Medio','Oscuro']],['Estado',['En proceso','Completado','Faltante']]],
-  datos:[['P-090','Arabigo','2026-05-26','10kg','Medio','En proceso'],['P-091','Caturra','2026-11-18','30kg','Ligero','Completado'],['P-093','Arabigo','2026-11-01','30kg','Ligero','Completado'],['P-099','Arabigo','2026-11-01','20kg','Oscuro','Faltante'],['P-098','Cerezo','2026-11-01','70kg','Medio','Completado']],
-  stats:[['150 Kg','☑ Arabigo'],['380 KG','☒ Cerezo'],['89 Kg','⚠ Caturra']]},
- reportes:{nombre:'Reportes',icono:'📄',color:'#5d5117',titulo:'Gestionar Reportes',nuevo:'Generar Reporte',filtro:'Filtros de Reportes',
-  cols:['Código','Descripción','Área','Fecha'],
-  campos:[['Código'],['Descripción'],['Área',['Ventas','Producción','Inventario','Órdenes']],['Fecha','date']],
-  datos:[['R-00001','Reporte de ventas de Agosto 2026','Ventas','2026-05-26'],['R-00043','Reporte de producción Septiembre 2026','Producción','2026-11-18'],['R-00002','Reporte de Inventario de Nov. 2026','Inventario','2026-11-26']]},
- ventas:{nombre:'Ventas',icono:'🧾',color:'#164766',titulo:'Gestión de Ventas',nuevo:'Añadir Venta',filtro:'Filtros de Ventas',
-  cols:['No. Orden','Cliente','Fecha Entrega','Estado','Total'],
-  campos:[['No. Orden'],['Cliente'],['Fecha Entrega','date'],['Estado',['Registrado','Sin Asignar','Devuelto']],['Total']],
-  datos:[['O-S309D','Carramen','2026-11-01','Sin Asignar','$ 3,000.00'],['O-24748','Zafru','2026-11-18','Devuelto','$ 13,400.00'],['O-43099','Mio Café','2026-11-01','Registrado','$ 3,000.00'],['O-S3094','Rita Café','2026-11-01','Registrado','$ 3,000.00']],
-  stats:[['22','☑ Registradas'],['4','☒ Devoluciones'],['10','⚠ Por Entregar']]},
- inventario:{nombre:'Inventario',icono:'🟩',color:'#295023',titulo:'Gestionar Inventario',nuevo:'Agregar Inventario',filtro:'Filtros de Inventario',
-  cols:['Lote','Variedad','Tipo','Cantidad','Fecha'],
-  campos:[['Lote'],['Variedad',['Arabiga','Caturra','Cerezo']],['Tipo',['Sin procesar','Ligero','Medio','Oscuro','Medio/Molido']],['Cantidad'],['Fecha','date']],
-  datos:[['M-00001','Arabiga','Sin procesar','60kg','2026-05-26'],['P-00001','Caturra','Medio','8.56kg','2026-11-18'],['P-00002','Arabiga','Medio/Molido','2.5kg','2026-11-26']]},
- ordenes:{nombre:'Órdenes',icono:'📋',color:'#164766',titulo:'Gestión de Ordenes',nuevo:'Añadir Orden',filtro:'Filtros de Órdenes',
-  cols:['No. Orden','Cliente','Fecha Creacion','Estado','Total'],
-  campos:[['No. Orden'],['Cliente'],['Fecha Creacion','date'],['Estado',['Registrado','Vendido','Cancelado']],['Total']],
-  datos:[['O-24748','Zafru','2026-11-18','Registrado','$ 13,400.00'],['O-43099','Mio Café','2026-11-01','Registrado','$ 3,000.00'],['O-S3094','Rita Café','2026-11-01','Registrado','$ 3,000.00'],['O-23094','OH Beagles','2026-05-26','Vendido','$ 45,900.00']],
-  stats:[['32','☑ Registradas'],['3','☒ Canceladas'],['15','⚠ Por Entregar']]},
- proveedores:{nombre:'Proveedores',icono:'🚚',color:'#5d4716',titulo:'Gestionar Proveedores',nuevo:'Añadir proveedor',filtro:'Filtro de Proveedores',
-  cols:['Nombre del proveedor','Región','Correo electrónico','Teléfono'],
-  campos:[['Nombre del proveedor'],['Región'],['Correo electrónico','email'],['Teléfono','tel']],
-  datos:[['Proveedor 1','Nayarit','contacto@ejemplo.com','3112822703'],['Proveedor 3','Veracruz','','#######'],['Proveedor 4','Chiapas','','#######'],['Proveedor 5','Oaxaca','','#######']]}
-};
-const ROLES={Gerente:['produccion','reportes','ventas','inventario','ordenes','proveedores'],Vendedor:['ordenes','ventas'],Almacenista:['inventario','proveedores'],'Maestro Tostador':['produccion']};
-const COLOR={Completado:'#5ed31a',Registrado:'#5ed31a',Faltante:'#ff7b80',Devuelto:'#ff4a55',Cancelado:'#ff7b80','En proceso':'#7db8ff',Vendido:'#2fb4ff','Sin Asignar':'#ffc21a'};
-let rol=null,vista='inicio',filtro={};
-const fecha=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v.split('-').reverse().join('/'):v;
-
-function login(){
- $('#raiz').innerHTML=`<div class="login"><div><h2>Hermes</h2><h1>Iniciar sesión</h1><span>Ingresa con tu numero de empleado</span>
- <form id="f"><label>No. de empleado<input id="emp" inputmode="numeric" placeholder="Ej. 10002"></label>
- <label>Contraseña<input id="pass" type="password" placeholder="Escribe tu contraseña" autocomplete="off"></label>
- <div class="roles">${['Vendedor','Gerente','Almacenista','Maestro Tostador'].map(r=>`<button type="button" data-rol="${r}">${r}</button>`).join('')}</div></form></div>
- <div class="arte"><div class="cuadros"><i style="background:#2fa866"></i><i style="background:#e4b531"></i><i style="background:#3aa6d6"></i><i style="background:#e5575c"></i></div></div></div>`;
- $('#f').onsubmit=e=>e.preventDefault();
-}
-
-function filas(){
- const m=M[vista];
- return m.datos.map((d,i)=>[d,i]).filter(([d])=>{
-  const iFecha=m.campos.findIndex(c=>c[1]==='date');
-  return (!filtro.texto||d.join(' ').toLowerCase().includes(filtro.texto.toLowerCase()))
-   &&(!filtro.opcion||d.includes(filtro.opcion))
-   &&(!filtro.desde||iFecha<0||d[iFecha]>=filtro.desde)
-   &&(!filtro.hasta||iFecha<0||d[iFecha]<=filtro.hasta);
- });
-}
-const acciones=i=>`<details><summary>Acciones ◂</summary><div class="menu">
- <button data-acc="ver" data-i="${i}">Consultar</button><button data-acc="editar" data-i="${i}">Modificar</button>
- <button data-acc="borrar" data-i="${i}">${['ordenes','produccion'].includes(vista)?'Cancelar':vista==='ventas'?'Devolver':'Eliminar'}</button>
- ${vista==='reportes'?`<button data-acc="bajar" data-i="${i}">Descargar</button>`:''}</div></details>`;
-
-function pintar(){
- if(!rol)return login();
- const m=M[vista],permitidos=ROLES[rol];
- let lado,main;
- if(!m){
-  lado=`<button class="nav on" data-ir="inicio">🏠 Inicio</button>`+permitidos.map(k=>`<button class="nav" data-ir="${k}">${M[k].icono} ${M[k].nombre}</button>`).join('');
-  main=`<header><h1>Bienvenido, ${rol}</h1></header><div class="cont tiles">${permitidos.map(k=>`<button class="tile" data-ir="${k}" style="background:${M[k].color}"><i>${M[k].icono}</i><span>${M[k].nombre}</span></button>`).join('')}</div>`;
- }else{
-  const opciones=m.campos.find(c=>Array.isArray(c[1])&&(c[0]==='Estado'||c[0]==='Área'||c[0]==='Tipo'));
-  const conFecha=m.campos.some(c=>c[1]==='date');
-  lado=`<form class="filtros" id="filtros"><strong>⏳ ${m.filtro}</strong>
-   <input id="ftexto" aria-label="Buscar" placeholder="${vista==='proveedores'?'Nombre o región':'Buscar '+m.cols[0]}" value="${esc(filtro.texto)}">
-   ${opciones?`<select id="fopcion" aria-label="${opciones[0]}"><option value="">${opciones[0]}: todos</option>${opciones[1].map(o=>`<option ${o===filtro.opcion?'selected':''}>${o}</option>`).join('')}</select>`:''}
-   ${conFecha?`<label>Desde<input type="date" id="fdesde" value="${esc(filtro.desde)}"></label><label>Hasta<input type="date" id="fhasta" value="${esc(filtro.hasta)}"></label>`:''}
-   <button>🔍 Consultar</button></form>`;
-  const boton=`<button class="verde" data-acc="nuevo">＋ ${m.nuevo}</button>`;
-  const lista=filas();
-  const colores=['#66d01c','#ff525c','#1fb0ff'];
-  let cuerpo;
-  if(vista==='proveedores') cuerpo=`<h3>Lista de Proveedores</h3>${lista.map(([d,i])=>`<div class="prov"><i>👤</i><span>${esc(d[0])}</span><span>Teléfono: ${esc(d[3])}</span>${acciones(i)}</div>`).join('')||'<p>No hay resultados.</p>'}`;
-  else cuerpo=`<div class="pag">1 de 1 páginas</div><div class="tabla"><table><thead><tr>${m.cols.map(c=>`<th>${c}</th>`).join('')}<th>Acción</th></tr></thead><tbody>
-   ${lista.map(([d,i])=>`<tr>${d.map((v,j)=>`<td>${m.cols[j]==='Estado'?`<span class="estado" style="color:${COLOR[v]||'#fff'}">${esc(v)}</span>`:esc(fecha(v))}</td>`).join('')}<td>${acciones(i)}</td></tr>`).join('')||`<tr><td colspan="${m.cols.length+1}">No hay resultados.</td></tr>`}
-   </tbody></table></div><div class="paginas"><span>1</span></div>`;
-  main=`<header><button class="volver" data-ir="inicio" aria-label="Regresar">←</button><h1>${m.titulo}</h1>${m.stats?'':boton}</header><div class="cont">
-   ${m.stats?`<div class="barra">${m.stats.map((s,i)=>`<div class="dato"><b style="color:${colores[i]}">${s[0]}</b><small>${s[1]}</small></div>`).join('')}${boton}</div>`:''}${cuerpo}</div>`;
- }
- $('#raiz').innerHTML=`<div class="app"><aside><div class="logo">Hermes</div>${lado}<button class="salir" data-acc="salir"><b>⇥</b>Cerrar sesión</button></aside><main>${main}</main></div>`;
- const f=$('#filtros');
- if(f)f.onsubmit=e=>{e.preventDefault();filtro={texto:$('#ftexto').value,opcion:$('#fopcion')?.value,desde:$('#fdesde')?.value,hasta:$('#fhasta')?.value};pintar()};
-}
-
-function ventana(acc,i){
- const m=M[vista],d=i>=0?m.datos[i]:[],dlg=$('#dlg');
- const sing={produccion:'producción',reportes:'reporte',ventas:'venta',inventario:'lote',ordenes:'orden',proveedores:'proveedor'}[vista];
- const titulos={nuevo:['＋',m.nuevo],ver:['🔍','Consultar '+sing],editar:['✏️','Modificar '+sing],borrar:['⟳',(vista==='ordenes'||vista==='produccion'?'Cancelar ':vista==='ventas'?'Devolver ':'Eliminar ')+sing]}[acc];
- let cuerpo;
- if(acc==='borrar') cuerpo=`<p class="aviso">¿Quieres ${titulos[1].toLowerCase()} ${esc(d[0])}?</p><div class="campos"><label class="ancho">Motivo<input name="motivo" placeholder="Escribe el motivo"></label></div>`;
- else cuerpo=`<div class="campos">${m.campos.map(([n,t],j)=>{
-   const dis=acc==='ver'?'disabled':'',req=j<2?'required':'';
-   const ctl=Array.isArray(t)?`<select name="c${j}" ${dis}>${t.map(o=>`<option ${o===d[j]?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="c${j}" type="${t||'text'}" value="${esc(d[j])}" ${dis} ${req}>`;
-   return `<label class="${n==='Descripción'?'ancho':''}">${n}${req&&acc!=='ver'?' *':''}${ctl}</label>`}).join('')}</div>`;
- dlg.innerHTML=`<form id="fm"><div class="dt"><i>${titulos[0]}</i><h2>${titulos[1]}</h2><button type="button" class="x" data-acc="cerrar" aria-label="Cerrar">✕</button></div>${cuerpo}
-  <div class="fin">${acc==='ver'?'<button type="button" class="gris" data-acc="cerrar">Cerrar</button>':`<button type="button" class="gris" data-acc="cerrar">${acc==='borrar'?'Volver':'Cancelar'}</button><button class="${acc==='borrar'?'rojo':'verde'}">${acc==='borrar'?'Confirmar':'Guardar'}</button>`}</div></form>`;
- $('#fm').onsubmit=e=>{
-  e.preventDefault();
-  if(acc==='borrar')m.datos.splice(i,1);
-  else{const fila=m.campos.map((_,j)=>e.target.elements['c'+j].value);acc==='nuevo'?m.datos.push(fila):m.datos[i]=fila;}
-  dlg.close();pintar();
- };
- dlg.showModal();
-}
-
-document.addEventListener('click',e=>{
- document.querySelectorAll('details[open]').forEach(x=>{if(!x.contains(e.target))x.open=false});
- const b=e.target.closest('button');if(!b)return;
- const {rol:r,ir,acc,i}=b.dataset;
- if(r){rol=r;vista='inicio';pintar()}
- else if(ir){vista=ir;filtro={};pintar()}
- else if(acc==='salir'){rol=null;pintar()}
- else if(acc==='cerrar')$('#dlg').close();
- else if(acc==='bajar'){const d=M.reportes.datos[i];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d.join('\n')],{type:'text/plain'}));a.download=d[0]+'.txt';a.click()}
- else if(acc)ventana(acc,i===undefined?-1:+i);
-});
-pintar();
-</script>
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Hermes - Iniciar sesión</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Nova+Oval&family=Onest:wght@400;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="public/styles.css" />
+    </head>
+    <body data-vista="login">
+        <div class="login">
+            <div>
+                <h2>Hermes</h2>
+                <h1>Iniciar sesión</h1>
+                <span>Ingresa con tu numero de empleado</span>
+                <form id="f" onsubmit="return false;">
+                    <label
+                        >No. de empleado<input
+                            id="emp"
+                            inputmode="numeric"
+                            placeholder="Ej. 10002"
+                    /></label>
+                    <label
+                        >Contraseña<input
+                            id="pass"
+                            type="password"
+                            placeholder="Escribe tu contraseña"
+                            autocomplete="off"
+                    /></label>
+                    <div class="roles">
+                        <button type="button" data-rol="Vendedor">
+                            Vendedor</button
+                        ><button type="button" data-rol="Gerente">
+                            Gerente</button
+                        ><button type="button" data-rol="Almacenista">
+                            Almacenista</button
+                        ><button type="button" data-rol="Maestro Tostador">
+                            Maestro Tostador
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="arte">
+                <div class="cuadros">
+                    <i style="background: #2fa866"></i
+                    ><i style="background: #e4b531"></i
+                    ><i style="background: #3aa6d6"></i
+                    ><i style="background: #e5575c"></i>
+                </div>
+            </div>
+        </div>
+        <dialog id="dlg"></dialog>
+        <script src="datos.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>
