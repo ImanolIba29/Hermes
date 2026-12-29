@@ -1,27 +1,86 @@
 <!doctype html>
 <html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hermes - Iniciar sesión</title>
-<link href="https://fonts.googleapis.com/css2?family=Nova+Oval&family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
-</head>
-<body data-vista="login">
-<div class="login"><div><h2>Hermes</h2><h1>Iniciar sesión</h1><span>Ingresa con tu número de empleado</span>
- <form id="login">
- <label>Número de empleado<input id="emp" inputmode="numeric" placeholder="Ej. 10002" required></label>
- <label>Contraseña<input id="pass" type="password" placeholder="Escribe tu contraseña" autocomplete="off" required></label>
- <button class="entrar">Iniciar sesión</button>
- <p id="error" class="aviso" role="alert"></p>
- <p class="demo">Demostración: 10001 Gerente, 10002 Vendedor, 10003 Almacenista, 10004 Maestro Tostador. Cualquier contraseña.</p>
- </form></div>
- <div class="arte"><svg viewBox="0 0 200 200" width="240" role="img" aria-label="Taza de café"><g fill="none" stroke="#e4b531" stroke-width="7" stroke-linecap="round"><path d="M70 62c-14-15 14-22 0-40"/><path d="M100 62c-14-15 14-22 0-40"/><path d="M130 62c-14-15 14-22 0-40"/></g><path d="M40 80h120v40a60 60 0 0 1-120 0z" fill="#c2410c"/><path d="M160 90c36-4 36 46-8 46" fill="none" stroke="#c2410c" stroke-width="11"/><rect x="25" y="186" width="150" height="9" rx="4" fill="#aab4c8"/></svg></div></div>
-<dialog id="dlg"></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="datos.js"></script>
-<script src="db.js"></script>
-<script src="app.js"></script>
-</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Hermes - Iniciar sesión</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Nova+Oval&family=Onest:wght@400;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="estilos.css" />
+    </head>
+    <body data-vista="login">
+        <div class="login">
+            <div>
+                <h2>Hermes</h2>
+                <h1>Iniciar sesión</h1>
+                <span>Ingresa con tu número de empleado</span>
+                <form id="login">
+                    <label
+                        >Número de empleado<input
+                            id="emp"
+                            inputmode="numeric"
+                            placeholder="Ej. 10002"
+                            required
+                    /></label>
+                    <label
+                        >Contraseña<input
+                            id="pass"
+                            type="password"
+                            placeholder="Escribe tu contraseña"
+                            autocomplete="off"
+                            required
+                    /></label>
+                    <button class="entrar">Iniciar sesión</button>
+                    <p id="error" class="aviso" role="alert"></p>
+                    <!--<p class="demo">
+                        Demostración: 10001 Gerente, 10002 Vendedor, 10003
+                        Almacenista, 10004 Maestro Tostador. Cualquier
+                        contraseña.
+                    </p>-->
+                </form>
+            </div>
+            <div class="arte">
+                <svg
+                    viewBox="0 0 200 200"
+                    width="240"
+                    role="img"
+                    aria-label="Taza de café"
+                >
+                    <g
+                        fill="none"
+                        stroke="#e4b531"
+                        stroke-width="7"
+                        stroke-linecap="round"
+                    >
+                        <path d="M70 62c-14-15 14-22 0-40" />
+                        <path d="M100 62c-14-15 14-22 0-40" />
+                        <path d="M130 62c-14-15 14-22 0-40" />
+                    </g>
+                    <path d="M40 80h120v40a60 60 0 0 1-120 0z" fill="#c2410c" />
+                    <path
+                        d="M160 90c36-4 36 46-8 46"
+                        fill="none"
+                        stroke="#c2410c"
+                        stroke-width="11"
+                    />
+                    <rect
+                        x="25"
+                        y="186"
+                        width="150"
+                        height="9"
+                        rx="4"
+                        fill="#aab4c8"
+                    />
+                </svg>
+            </div>
+        </div>
+        <dialog id="dlg"></dialog>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="config.js"></script>
+        <script src="datos.js"></script>
+        <script src="db.js"></script>
+        <script src="app.js"></script>
+    </body>
 </html>
