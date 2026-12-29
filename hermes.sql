@@ -7,7 +7,7 @@ create table "tiposCafe" ("idTipoCafe" bigint generated always as identity prima
 create table "presentacionVenta" ("idPresVent" bigint generated always as identity primary key, "descpPresVent" text not null, gramos int not null check (gramos > 0));
 create table "preciosVenta" ("idPrecio" bigint generated always as identity primary key,
   "idPresVent" bigint not null references "presentacionVenta", "idTipoCafe" bigint not null references "tiposCafe",
-  "descpPrecioVenta" text, "costoVenta" numeric(10,2) not null check ("costoVenta" >= 0), unique ("idPresVent","idTipoCafe"));
+  "descpPrecioVenta" text, "costoVenta" numeric(10,2) not null check ("costoVenta" >= 0), "estadoCafe" text, unique ("idPresVent","idTipoCafe"));
 create table lotes (lote bigint generated always as identity primary key, "idTipoCafe" bigint not null references "tiposCafe",
   etapa text not null check (etapa in ('cereza','pergamino','verde','tostado')));
 create table "Arribos" ("idArribo" bigint generated always as identity primary key, "idProv" bigint not null references "Proveedores",

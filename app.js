@@ -34,7 +34,7 @@ const CRUD={
  Cliente:{nombre:'cliente',campos:[['nombreC','Nombre'],['telefonoC','Teléfono','tel','opc'],['direccionC','Dirección','text','opc']]},
  tiposCafe:{nombre:'tipo de café',campos:[['descpTipoCafe','Descripción']]},
  presentacionVenta:{nombre:'presentación',campos:[['descpPresVent','Descripción'],['gramos','Gramos','number']]},
- preciosVenta:{nombre:'precio',campos:[['idTipoCafe','Tipo de café',oTipos],['idPresVent','Presentación',oPres],['costoVenta','Precio de venta','number'],['descpPrecioVenta','Descripción','text','opc']]},
+ preciosVenta:{nombre:'precio',campos:[['idTipoCafe','Tipo de café',oTipos],['idPresVent','Presentación',oPres],['costoVenta','Precio de venta','number'],['descpPrecioVenta','Descripción','text','opc'],['estadoCafe','Estado del café','text','opc']]},
  Reportes:{nombre:'reporte',campos:[['nombreRep','Nombre'],['area','Área',lista(['Arribos','Producción','Inventario','Órdenes','Ventas'])],['periodo','Mes','month']]}
 };
 const boton=(acc,texto,id,t,clase='')=>`<button class="${clase}" data-acc="${acc}" data-id="${id??''}" data-t="${t||''}">${texto}</button>`;
@@ -62,7 +62,7 @@ const PANTALLAS={
  proveedores:()=>['Proveedores',nuevoBtn('Proveedores','Añadir proveedor'),tablaCrud('Proveedores',['Nombre','Teléfono','Región'],f=>[f.nombreProv,f.telefonoProv,f.regionProv])],
  catalogos:()=>['Catálogos','',`<h2>Tipos de café</h2>${nuevoBtn('tiposCafe','Tipo de café')}${tablaCrud('tiposCafe',['Tipo'],f=>[f.descpTipoCafe])}
   <h2>Presentaciones</h2>${nuevoBtn('presentacionVenta','Presentación')}${tablaCrud('presentacionVenta',['Presentación','Gramos'],f=>[f.descpPresVent,f.gramos])}
-  <h2>Precios de venta</h2>${nuevoBtn('preciosVenta','Precio')}${tablaCrud('preciosVenta',['Café','Presentación','Precio'],f=>[tipo(f.idTipoCafe),pres(f.idPresVent),dinero(f.costoVenta)])}`],
+  <h2>Precios de venta</h2>${nuevoBtn('preciosVenta','Precio')}${tablaCrud('preciosVenta',['Café','Presentación','Precio','Estado del café','Descripción'],f=>[tipo(f.idTipoCafe),pres(f.idPresVent),dinero(f.costoVenta),f.estadoCafe,f.descpPrecioVenta])}`],
  reportes:()=>['Reportes',nuevoBtn('Reportes','Generar reporte'),tablaCrud('Reportes',['Nombre','Área','Mes'],f=>[f.nombreRep,f.area,f.periodo],f=>boton('bajar','Descargar',f.idReporte,'','verde')+' ')]
 };
 
